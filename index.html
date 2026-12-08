@@ -27,6 +27,10 @@
     </script>
 
     <style>
+    .hero-logo{display:block;width:clamp(190px,26vw,320px);height:auto;margin:0 0 26px -4px;
+        filter:drop-shadow(0 18px 44px rgba(255,184,0,.22))}
+    .cyber-bee{width:165px}
+    @media(max-width:560px){.cyber-bee{width:118px}}
     /* the two things their stylesheet does not define, so the hero can never be black
        while no footage is present — everything else is theirs, verbatim */
     .video-container{background:
@@ -55,6 +59,7 @@
         </div>
         <div class="hero-content">
             <div class="hero-text">
+                <img class="hero-logo" src="media/logo.png" alt="Cyber-Bee — Fill, Print, Mail">
                 <h1 id="heroTitle">We fill it. We print it. We mail it.</h1>
                 <p class="hero-subtitle" id="heroSubtitle">Send a form or a document. The bee fills it, checks
                     that it will print correctly, produces the print-ready file and the mailing label, and
@@ -67,7 +72,7 @@
         <div class="speech-bubble" id="speechBubble">
             <span class="speech-bubble-text" id="speechText">Ask me anything! 🐝</span>
         </div>
-        <img src="media/bee.png" alt="Cyber-Bee - Click to chat" class="cyber-bee" id="cyberBee"
+        <img src="media/logo.png" alt="Cyber-Bee - Click to chat" class="cyber-bee" id="cyberBee"
             role="button" tabindex="0" aria-label="Open chat with Cyber-Bee assistant">
     </div>
 
