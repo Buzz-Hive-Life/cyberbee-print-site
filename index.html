@@ -72,17 +72,13 @@
                 <p class="hero-subtitle" id="heroSubtitle">Send a form or a document. The bee fills it, checks
                     that it will print correctly, produces the print-ready file and the mailing label, and
                     mails it — no print shop, no trip across town.</p>
+                <div class="hero-cta-row">
+                    <button class="hero-cta" onclick="openChat()">Tell the bee what you need →</button>
+                    <button class="hero-cta ghost" onclick="openChat()">What does it cost?</button>
+                </div>
             </div>
     </main>
 
-    <!-- Cyber-Bee Mascot -->
-    <div class="cyber-bee-container">
-        <div class="speech-bubble" id="speechBubble">
-            <span class="speech-bubble-text" id="speechText">Ask me anything! 🐝</span>
-        </div>
-        <img src="media/bee.png" alt="Cyber-Bee - Click to chat" class="cyber-bee" id="cyberBee"
-            role="button" tabindex="0" aria-label="Open chat with Cyber-Bee assistant">
-    </div>
 
     <!-- Chat Window -->
     <div class="chat-overlay" id="chatOverlay"></div>
@@ -157,8 +153,6 @@
         document.getElementById('chatOverlay').classList.remove('open');
         document.getElementById('chatWindow').classList.remove('open');
     }
-    document.getElementById('cyberBee').addEventListener('click',openChat);
-    document.getElementById('cyberBee').addEventListener('keydown',function(e){if(e.key==='Enter')openChat();});
     document.getElementById('chatClose').addEventListener('click',closeChat);
     document.getElementById('chatOverlay').addEventListener('click',closeChat);
     document.getElementById('chatSend').addEventListener('click',sendTyped);
