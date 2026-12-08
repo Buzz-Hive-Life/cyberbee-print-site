@@ -2,166 +2,262 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyber-Bee Print &amp; Mail — tell the bee what you need</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>CYBER-BEE PRINT &amp; MAIL | We fill it. We print it. We mail it.</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--honey:#f5a623;--amber:#e08b0a;--deep:#2b1c05;--cream:#fff8ec;--ink:#241a09}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       color:var(--cream);background:#140e05;overflow-x:hidden}
+:root{--cyber-yellow:#FFB800;--cyber-amber:#FF9500;--deep-space:#050510}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--deep-space);color:#fff;
+  font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:hidden}
+h1,.grotesk{font-family:'Space Grotesk','Outfit',sans-serif;font-weight:600}
 
-  /* ── HERO. A video backdrop slots in here (see the commented <video> below). ── */
-  .hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;
-        padding:8vh 22px 15vh;isolation:isolate}
-  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.6}
-  .backdrop{position:absolute;inset:0;z-index:-3;
-     background:
-       radial-gradient(60% 50% at 20% 20%, rgba(245,166,35,.55), transparent 60%),
-       radial-gradient(50% 45% at 80% 15%, rgba(224,139,10,.45), transparent 65%),
-       radial-gradient(70% 60% at 50% 92%, rgba(120,70,10,.6), transparent 70%),
-       #140e05;
-     animation:drift 24s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(2%,-2%,0)}}
-  .hero h1{font-size:clamp(2rem,5.4vw,4rem);line-height:1.08;letter-spacing:-1.5px;max-width:16ch;
-           text-wrap:balance;color:#fff3d6;text-shadow:0 3px 30px rgba(0,0,0,.55)}
-  .hero h1 em{font-style:normal;color:var(--honey)}
-  .hero p{margin-top:18px;font-size:clamp(1rem,1.7vw,1.25rem);color:#f3e2bf;max-width:36ch;margin-inline:auto}
-  .cta{margin-top:30px;display:inline-flex;gap:10px;align-items:center;padding:15px 26px;border-radius:999px;
-       background:var(--honey);color:#241a09;font-weight:800;border:0;cursor:pointer;font:inherit;
-       font-size:1.02rem;box-shadow:0 12px 34px rgba(245,166,35,.32)}
-  .cta:hover{background:#ffc24a}
-  .pricebar{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:26px;justify-content:center;
-            flex-wrap:wrap;font-size:.85rem;color:#d8c49b;padding:0 18px}
-  .pricebar b{color:var(--honey)}
+/* ── HERO ── */
+.hero-section{position:relative;width:100vw;height:100vh;overflow:hidden;
+  display:flex;align-items:center;justify-content:flex-start}
+.video-container{position:absolute;inset:0;z-index:0}
+.video-bg{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;
+  transform:translate(-50%,-50%);object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+.video-bg.active{opacity:1}
+.fallback{position:absolute;inset:0;
+  background:
+    radial-gradient(45% 40% at 22% 28%, rgba(255,184,0,.30), transparent 62%),
+    radial-gradient(40% 38% at 78% 18%, rgba(255,149,0,.22), transparent 66%),
+    radial-gradient(60% 55% at 60% 95%, rgba(255,184,0,.12), transparent 70%),
+    var(--deep-space);
+  animation:breath 26s ease-in-out infinite alternate}
+@keyframes breath{from{transform:scale(1)}to{transform:scale(1.14) translate3d(1.5%,-1.5%,0)}}
+.video-overlay{position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(5,5,16,.94) 0%,rgba(5,5,16,.72) 42%,rgba(5,5,16,.28) 100%)}
+.color-wash{position:absolute;inset:0;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(255,184,0,.10),transparent 45%,rgba(255,149,0,.07))}
+.vignette{position:absolute;inset:0;box-shadow:inset 0 0 220px 70px rgba(0,0,0,.85)}
 
-  /* ── FLOATING BEE ── */
-  .bee{position:fixed;left:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;
-       background:rgba(24,16,5,.88);border:1px solid rgba(245,166,35,.45);border-radius:999px;
-       padding:10px 16px 10px 10px;cursor:pointer;backdrop-filter:blur(8px);
-       box-shadow:0 10px 30px rgba(0,0,0,.45);animation:bob 3.2s ease-in-out infinite}
-  .bee:hover{border-color:var(--honey)}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  .face{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;
-        background:linear-gradient(140deg,#ffd479,#f5a623);box-shadow:0 0 0 3px rgba(245,166,35,.25)}
-  .bee .label{font-weight:700;font-size:.95rem;color:#ffe9bd;white-space:nowrap}
-  .bee .label small{display:block;font-weight:400;font-size:.74rem;opacity:.72}
+.hero-content{position:relative;z-index:2;padding:0 clamp(22px,7vw,110px);max-width:900px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.72rem;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--cyber-yellow);margin-bottom:22px;font-weight:500}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--cyber-yellow);opacity:.75}
+.hero-text h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;letter-spacing:-2px;
+  color:#fff;text-wrap:balance}
+.hero-text h1 span{color:var(--cyber-yellow)}
+.hero-subtitle{margin-top:22px;font-size:clamp(1rem,1.55vw,1.2rem);font-weight:200;
+  color:rgba(255,255,255,.78);max-width:46ch;line-height:1.65}
+.hero-actions{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn-primary{padding:15px 28px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:500;
+  background:var(--cyber-yellow);color:#0a0a14;box-shadow:0 14px 40px rgba(255,184,0,.30);transition:.2s}
+.btn-primary:hover{background:var(--cyber-amber);transform:translateY(-1px)}
+.btn-ghost{padding:15px 24px;border-radius:999px;background:transparent;color:#fff;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);font:inherit;font-weight:300;transition:.2s}
+.btn-ghost:hover{border-color:var(--cyber-yellow);color:var(--cyber-yellow)}
+.hero-foot{position:absolute;bottom:26px;left:0;right:0;z-index:2;display:flex;gap:30px;
+  justify-content:center;flex-wrap:wrap;padding:0 18px;font-size:.8rem;
+  color:rgba(255,255,255,.5);font-weight:200}
+.hero-foot b{color:var(--cyber-yellow);font-weight:500}
 
-  /* ── PANEL: the bee's chat + the order, one surface ── */
-  .panel{position:fixed;left:20px;bottom:20px;width:min(420px,calc(100vw - 40px));max-height:80svh;
-         background:#120d06;border:1px solid rgba(245,166,35,.35);border-radius:18px;z-index:70;
-         display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-  .panel.open{display:flex}
-  .phead{display:flex;align-items:center;gap:10px;padding:14px 16px;
-         background:linear-gradient(120deg,#3a2708,#241a09);border-bottom:1px solid rgba(245,166,35,.22)}
-  .phead .face{width:32px;height:32px;font-size:18px}
-  .phead b{font-size:.96rem;color:#ffe9bd}
-  .phead span{font-size:.74rem;color:#9c8760;display:block}
-  .phead button{margin-left:auto;background:none;border:0;color:#9c8760;font-size:1.4rem;cursor:pointer;line-height:1}
-  .pbody{padding:16px;overflow-y:auto;display:grid;gap:12px}
-  .say{background:#1d1508;border:1px solid rgba(245,166,35,.2);border-radius:12px;padding:12px 14px;
-       font-size:.92rem;color:#f0e2c6}
-  label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
-        color:#a8894f;margin-bottom:5px}
-  input,textarea,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #3a2c15;
-        background:#1a1206;color:var(--cream);font:inherit;font-size:.95rem}
-  input:focus,textarea:focus,select:focus{outline:2px solid var(--honey);border-color:var(--honey)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .three{display:grid;grid-template-columns:1.2fr .7fr 1fr;gap:10px}
-  .send{width:100%;padding:14px;border:0;border-radius:11px;background:var(--honey);color:#241a09;
-        font:inherit;font-weight:800;cursor:pointer;font-size:1rem}
-  .send:hover{background:#ffc24a}
-  .foot{font-size:.72rem;color:#8a7550;line-height:1.5}
-  @media(max-width:520px){.bee .label small{display:none}.three{grid-template-columns:1fr 1fr}}
+/* ── BEE MASCOT ── */
+.cyber-bee-container{position:fixed;bottom:1.5rem;left:2rem;z-index:60;
+  display:flex;align-items:flex-end;gap:10px;cursor:pointer}
+.speech-bubble{background:rgba(255,255,255,.96);color:#0a0a14;padding:9px 15px;border-radius:16px;
+  font-size:.85rem;font-weight:300;white-space:nowrap;box-shadow:0 8px 26px rgba(0,0,0,.4);
+  animation:bubblebob 4s ease-in-out infinite;position:relative}
+.speech-bubble::after{content:'';position:absolute;right:-6px;bottom:12px;width:12px;height:12px;
+  background:rgba(255,255,255,.96);transform:rotate(45deg);border-radius:2px}
+@keyframes bubblebob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cyber-bee{width:112px;height:auto;filter:drop-shadow(0 12px 26px rgba(255,184,0,.28));
+  animation:hover 3.4s ease-in-out infinite;transition:transform .2s}
+.cyber-bee:hover{transform:scale(1.06)}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+
+/* ── CHAT ── */
+.chat-overlay{position:fixed;inset:0;background:rgba(2,2,8,.72);backdrop-filter:blur(4px);
+  z-index:90;opacity:0;pointer-events:none;transition:.3s}
+.chat-overlay.open{opacity:1;pointer-events:auto}
+.chat-window{position:fixed;right:clamp(10px,4vw,60px);bottom:clamp(10px,4vh,50px);z-index:100;
+  width:min(430px,calc(100vw - 24px));max-height:min(76vh,660px);display:none;flex-direction:column;
+  background:rgba(10,10,20,.97);border:1px solid rgba(255,184,0,.28);border-radius:20px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.chat-window.open{display:flex}
+.chat-header{display:flex;align-items:center;gap:10px;padding:14px 16px;
+  background:linear-gradient(100deg,rgba(255,184,0,.16),rgba(255,149,0,.06));
+  border-bottom:1px solid rgba(255,184,0,.18)}
+.chat-header .who{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:.95rem}
+.chat-header .sub{font-size:.72rem;color:rgba(255,255,255,.45);font-weight:200;display:block}
+.chat-close{margin-left:auto;background:none;border:0;color:rgba(255,255,255,.55);font-size:1.35rem;
+  cursor:pointer;line-height:1}
+.chat-close:hover{color:var(--cyber-yellow)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:86%;padding:11px 14px;border-radius:15px;font-size:.9rem;font-weight:300;
+  line-height:1.5;white-space:pre-wrap}
+.msg.bot{background:rgba(255,255,255,.07);color:#f2f2f6;border-bottom-left-radius:5px;align-self:flex-start}
+.msg.me{background:var(--cyber-yellow);color:#0a0a14;border-bottom-right-radius:5px;
+  align-self:flex-end;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,184,0,.12);border:1px solid rgba(255,184,0,.42);color:var(--cyber-yellow);
+  padding:8px 14px;border-radius:999px;font-size:.82rem;cursor:pointer;font-family:inherit;font-weight:400}
+.chip:hover{background:var(--cyber-yellow);color:#0a0a14}
+.chat-input-area{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.02)}
+.chat-input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:.9rem}
+.chat-input:focus{outline:none;border-color:var(--cyber-yellow)}
+.chat-send{width:46px;border:0;border-radius:12px;background:var(--cyber-yellow);cursor:pointer;
+  font-size:1.1rem;display:grid;place-items:center}
+.chat-send:hover{background:var(--cyber-amber)}
+@media(max-width:560px){
+  .speech-bubble{display:none}
+  .cyber-bee{width:86px}
+  .cyber-bee-container{left:1rem;bottom:1rem}
+  .hero-section{align-items:flex-end;padding-bottom:17vh}
+}
 </style>
 </head>
 <body>
 
-<section class="hero">
-  <div class="backdrop"></div>
-  <!-- ▶ TO MATCH tidalwhale.ca: drop media/hero.mp4 + media/hero-poster.jpg beside this file and uncomment:
-  <video muted playsinline preload="auto" loop autoplay poster="media/hero-poster.jpg">
-    <source src="media/hero.mp4" type="video/mp4">
-  </video>
-  -->
-  <div>
-    <h1>Send it. We fill it, <em>print it</em>, and mail it.</h1>
-    <p>Tell the bee what you need. No forms to fight, no print shop, no trip across town.</p>
-    <button class="cta" onclick="openPanel()">🐝 Tell the bee what you need</button>
+<main class="hero-section" role="main">
+  <div class="video-container" aria-hidden="true">
+    <div class="fallback"></div>
+    <!-- ▶ TO MATCH cyberbee.tours EXACTLY: add media/hero-1.mp4 · hero-2.mp4 · hero-3.mp4 and uncomment.
+    <video class="video-bg active" muted playsinline preload="auto" loop autoplay><source src="media/hero-1.mp4" type="video/mp4"></video>
+    <video class="video-bg" muted playsinline preload="none" loop><source src="media/hero-2.mp4" type="video/mp4"></video>
+    <video class="video-bg" muted playsinline preload="none" loop><source src="media/hero-3.mp4" type="video/mp4"></video>
+    -->
+    <div class="video-overlay"></div>
+    <div class="color-wash"></div>
+    <div class="vignette"></div>
   </div>
-  <div class="pricebar">
-    <span>Filled, printed &amp; mailed — <b>$39</b></span>
-    <span>Print &amp; mail only — <b>from $6</b></span>
-    <span>Pilot: no charge while we test</span>
-  </div>
-</section>
 
-<div class="bee" onclick="openPanel()">
-  <div class="face">🐝</div>
-  <div class="label">Ask the bee<small>print · mail · forms</small></div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <span class="eyebrow">Cyber-Bee Print &amp; Mail</span>
+      <h1>We fill it. <span>We print it.</span><br>We mail it.</h1>
+      <p class="hero-subtitle">Send a form or a document. The bee fills it, checks that it will print
+        correctly, produces the print-ready file and the mailing label, and mails it — no print shop,
+        no trip across town.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openChat()">Tell the bee what you need</button>
+        <button class="btn-ghost" onclick="openChat('price')">What does it cost?</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <span>Form filled, printed &amp; mailed — <b>$39</b></span>
+    <span>Print &amp; mail only — <b>from $6</b></span>
+    <span>Pilot: <b>no charge</b> while we test</span>
+  </div>
+</main>
+
+<div class="cyber-bee-container" onclick="openChat()" role="button" tabindex="0"
+     aria-label="Chat with Cyber-Bee">
+  <div class="speech-bubble">Ask me anything! 🐝</div>
+  <img src="media/bee.png" alt="Cyber-Bee — click to chat" class="cyber-bee">
 </div>
 
-<div class="panel" id="panel">
-  <div class="phead">
-    <div class="face">🐝</div>
-    <div><b>Cyber-Bee</b><span>print · mail · form filling</span></div>
-    <button onclick="closePanel()" aria-label="close">×</button>
+<div class="chat-overlay" id="chatOverlay" onclick="closeChat()"></div>
+<div class="chat-window" id="chatWindow" role="dialog" aria-modal="true" aria-label="Chat with Cyber-Bee">
+  <div class="chat-header">
+    <div>
+      <div class="who">Cyber-Bee 🐝</div>
+      <span class="sub">print · mail · form filling</span>
+    </div>
+    <button class="chat-close" onclick="closeChat()" aria-label="Close">✕</button>
   </div>
-  <div class="pbody">
-    <div class="say">Hi! Tell me what you need done and where it goes. You'll get a price and a confirmation <b>before</b> anything is printed.</div>
-    <form id="orderForm" onsubmit="return sendOrder(event)" style="display:grid;gap:12px">
-      <div><label>What do you need done?</label>
-        <select id="kind">
-          <option value="Fill a form, print it, mail it ($39)">Fill a form, print it, mail it — $39</option>
-          <option value="I have a finished document (print & mail)">I have a finished document — print &amp; mail</option>
-          <option value="Something else / a question">Something else / a question</option>
-        </select></div>
-      <div><label>What is it?</label>
-        <input id="what" placeholder="e.g. a passport application, a CRA letter" required></div>
-      <div class="two">
-        <div><label>Who is it going to?</label><input id="to_name" placeholder="Recipient" required></div>
-        <div><label>Street</label><input id="to_street" placeholder="Street address" required></div>
-      </div>
-      <div class="three">
-        <div><label>City</label><input id="to_city" placeholder="City" required></div>
-        <div><label>Prov</label><input id="to_prov" placeholder="NB" required></div>
-        <div><label>Postal</label><input id="to_postal" placeholder="E1C 1A1" required></div>
-      </div>
-      <div><label>Your email</label><input id="email" type="email" placeholder="you@example.com" required></div>
-      <div><label>Anything else?</label><textarea id="notes" rows="2" placeholder="Deadline, colour, double-sided…"></textarea></div>
-      <button class="send" type="submit">Send it to the bee →</button>
-    </form>
-    <div class="foot">Nothing is printed or mailed until you confirm. Your document goes only to the address you give us.</div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-area">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message…"
+           autocomplete="off" onkeydown="if(event.key==='Enter')sendTyped()">
+    <button class="chat-send" onclick="sendTyped()" aria-label="Send">🐝</button>
   </div>
 </div>
 
 <script>
-function openPanel(){document.getElementById('panel').classList.add('open');}
-function closePanel(){document.getElementById('panel').classList.remove('open');}
+/* ─────────────────────────────────────────────────────────────
+   A SCRIPTED conversation, not a pretend AI. The bee asks only what the
+   pipeline needs — what · where · who to answer — then builds a pre-filled
+   email to buzz@hivelife.ca so the customer attaches the document in the
+   same message. Nothing is printed before a human confirms.
+   ───────────────────────────────────────────────────────────── */
+var order={service:'',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',email:''};
+var step=0, msgs=null;
 
-/* The order leaves as a pre-filled email to OUR OWN mailbox.
-   Why not a form service: your document is personal information — it must not pass through
-   a third party's server just to reach us. Email is the one channel the customer already
-   attaches files to, and it lands where the pipeline reads. */
-function sendOrder(e){
-  e.preventDefault();
-  var g=function(id){return document.getElementById(id).value.trim();};
-  var body=[
-    'ORDER REQUEST — Cyber-Bee Print & Mail','',
-    'Service: '+g('kind'),
-    'Document: '+g('what'),
-    '','MAIL TO:',
-    g('to_name'), g('to_street'), g('to_city')+', '+g('to_prov')+'  '+g('to_postal'), 'CANADA',
-    '','CONTACT: '+g('email'),
-    'NOTES: '+(g('notes')||'—'),
-    '','Please attach the document to this email, then send.'
-  ].join('\n');
-  location.href='mailto:buzz@hivelife.ca'
-    +'?subject='+encodeURIComponent('Order request — '+g('what'))
+function el(t,c,txt){var d=document.createElement(t);if(c)d.className=c;if(txt!=null)d.textContent=txt;return d;}
+function bot(txt,chips){
+  msgs.appendChild(el('div','msg bot',txt)); msgs.scrollTop=msgs.scrollHeight;
+  if(chips) addChips(chips);
+}
+function me(txt){ msgs.appendChild(el('div','msg me',txt)); msgs.scrollTop=msgs.scrollHeight; }
+function addChips(list){
+  var wrap=el('div','chips');
+  list.forEach(function(c){
+    var b=el('button','chip',c.label);
+    b.onclick=function(){ wrap.remove(); c.go(); };
+    wrap.appendChild(b);
+  });
+  msgs.appendChild(wrap); msgs.scrollTop=msgs.scrollHeight;
+}
+function openChat(mode){
+  document.getElementById('chatOverlay').classList.add('open');
+  document.getElementById('chatWindow').classList.add('open');
+  msgs=document.getElementById('chatMessages');
+  if(msgs.dataset.started){ if(mode==='price'){ price(); } return; }
+  msgs.dataset.started='1';
+  bot('Hey there! 🐝 I\u2019m Cyber-Bee. Tell me what you need done and I\u2019ll take it from there.');
+  setTimeout(askService,500);
+}
+function closeChat(){
+  document.getElementById('chatOverlay').classList.remove('open');
+  document.getElementById('chatWindow').classList.remove('open');
+}
+function price(){
+  bot('A form filled, printed and mailed is $39. Print-and-mail only — where you send a finished document — starts at $6. Nothing is charged during the pilot: I confirm the price with you before anything is printed.');
+}
+function askService(){
+  bot('What can I do for you?',[
+    {label:'Fill a form & mail it — $39',go:function(){ me('Fill a form & mail it'); order.service='Fill a form, print & mail ($39)'; askWhat(); }},
+    {label:'Print & mail a finished document',go:function(){ me('Print & mail a document'); order.service='Print & mail a finished document'; askWhat(); }},
+    {label:'What does it cost?',go:function(){ me('What does it cost?'); price(); setTimeout(askService,1000); }}
+  ]);
+}
+function askWhat(){ bot('What is the document? One line is fine.'); step=1; }
+function askWhere(){ bot('Where does it go? Name and street — "Jane Doe, 12 Main St".'); step=2; }
+function askCity(){ bot('And the city, province and postal code? "Moncton, NB, E1C 1A1"'); step=3; }
+function askEmail(){ bot('Last thing — your email, so I can confirm before anything is printed.'); step=4; }
+function finish(){
+  var body=['ORDER REQUEST — Cyber-Bee Print & Mail','',
+    'Service: '+order.service,'Document: '+order.what,'',
+    'MAIL TO:',order.to_name,order.to_street,order.to_city+', '+order.to_prov+'  '+order.to_postal,'CANADA','',
+    'CONTACT: '+order.email,'','Please attach the document to this email, then send.'].join('\n');
+  var url='mailto:buzz@hivelife.ca?subject='+encodeURIComponent('Order request — '+order.what)
     +'&body='+encodeURIComponent(body);
-  document.getElementById('orderForm').innerHTML=
-    '<div class="say">✅ Your email is opening with everything filled in — attach your document and press send. I reply with the price and a confirmation.</div>';
-  return false;
+  bot('Got it. Here\u2019s what I have:\n\n'+order.what+'\n\u2192 '+order.to_name+', '+order.to_street
+      +', '+order.to_city+' '+order.to_prov+' '+order.to_postal
+      +'\n\nTap below: your email opens pre-filled — attach the document and send. I reply with the price and a confirmation.');
+  addChips([{label:'📧 Open my email',go:function(){ window.location.href=url; }}]);
+  step=0;
+}
+function sendTyped(){
+  var i=document.getElementById('chatInput'), v=(i.value||'').trim(); if(!v) return;
+  i.value=''; me(v);
+  if(step===1){ order.what=v; askWhere(); }
+  else if(step===2){
+    var p=v.split(',');
+    order.to_name=(p[0]||v).trim(); order.to_street=(p[1]||'').trim(); askCity();
+  }
+  else if(step===3){
+    var q=v.split(',');
+    order.to_city=(q[0]||'').trim(); order.to_prov=(q[1]||'').trim();
+    order.to_postal=(q[2]||'').trim();
+    if(!order.to_city||!order.to_postal){
+      bot('I need city, province and postal code — try "Moncton, NB, E1C 1A1".'); return;
+    }
+    askEmail();
+  }
+  else if(step===4){
+    if(v.indexOf('@')<0){ bot('That doesn\u2019t look like an email — try again?'); return; }
+    order.email=v; finish();
+  }
+  else { bot('I can fill a form and mail it ($39), or print-and-mail a finished document (from $6). What do you need?'); askService(); }
 }
 </script>
 </body>
