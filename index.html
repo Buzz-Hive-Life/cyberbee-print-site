@@ -55,9 +55,9 @@
 
     /* ── the floating bee: always there, occasionally buzzing ── */
     .bee-float{position:fixed;left:18px;bottom:18px;z-index:80;display:flex;align-items:flex-end;
-        gap:10px;cursor:pointer;max-width:calc(100vw - 36px);flex-direction:row}
-    .bee-body{position:relative;flex:0 0 auto;order:1}
-    .bee-bubble{order:2}
+        gap:6px;cursor:pointer;max-width:calc(100vw - 36px);flex-direction:column;align-items:flex-start}
+    .bee-body{position:relative;flex:0 0 auto;order:2}
+    .bee-bubble{order:1}
     #beeImg{width:126px;height:auto;display:block;
         clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
         filter:drop-shadow(0 12px 26px rgba(255,184,0,.42));
@@ -78,7 +78,7 @@
         box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(6px);
         transition:opacity .35s ease,transform .35s ease;pointer-events:none}
     .bee-bubble.show{opacity:1;transform:translateY(0)}
-    .bee-bubble::after{content:'';position:absolute;left:-5px;bottom:16px;width:11px;height:11px;
+    .bee-bubble::after{content:'';position:absolute;left:22px;bottom:-5px;width:11px;height:11px;
         background:rgba(255,255,255,.97);transform:rotate(45deg);border-radius:2px}
     @media(max-width:560px){
         #beeImg{width:88px}
