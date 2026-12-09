@@ -52,6 +52,39 @@
         .hero-cta-row{justify-content:center}
         .hero-cta{width:100%;text-align:center}
     }
+
+    /* ── the floating bee: always there, occasionally buzzing ── */
+    .bee-float{position:fixed;left:18px;bottom:18px;z-index:80;display:flex;align-items:flex-end;
+        gap:10px;cursor:pointer;max-width:calc(100vw - 36px)}
+    .bee-body{position:relative;flex:0 0 auto}
+    #beeImg{width:126px;height:auto;display:block;
+        clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+        filter:drop-shadow(0 12px 26px rgba(255,184,0,.42));
+        animation:bee-bob 3.6s ease-in-out infinite;transform-origin:50% 80%}
+    @keyframes bee-bob{0%,100%{transform:translateY(0) rotate(-1deg)}
+                       50%{transform:translateY(-8px) rotate(1.5deg)}}
+    /* the buzz: a fast shiver, once every ~11s, on top of the bob */
+    #beeImg.buzz{animation:bee-bob 3.6s ease-in-out infinite, bee-buzz .6s ease-in-out 3}
+    @keyframes bee-buzz{
+        0%,100%{filter:drop-shadow(0 12px 26px rgba(255,184,0,.42))}
+        15%{transform:translate(-3px,-2px) rotate(-4deg);filter:drop-shadow(0 0 14px rgba(255,184,0,.95))}
+        35%{transform:translate(3px,-1px) rotate(4deg)}
+        55%{transform:translate(-2px,-3px) rotate(-3deg);filter:drop-shadow(0 0 18px rgba(255,184,0,1))}
+        75%{transform:translate(2px,-1px) rotate(3deg)}
+    }
+    .bee-bubble{position:relative;background:rgba(255,255,255,.97);color:#0a0a14;border-radius:16px;
+        padding:11px 15px;font-size:.84rem;line-height:1.45;max-width:250px;font-weight:300;
+        box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(6px);
+        transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+    .bee-bubble.show{opacity:1;transform:translateY(0)}
+    .bee-bubble::after{content:'';position:absolute;left:-5px;bottom:16px;width:11px;height:11px;
+        background:rgba(255,255,255,.97);transform:rotate(45deg);border-radius:2px}
+    @media(max-width:560px){
+        #beeImg{width:88px}
+        .bee-bubble{max-width:190px;font-size:.78rem;padding:9px 12px}
+        .bee-float{left:10px;bottom:10px}
+    }
+
     /* the two things their stylesheet does not define, so the hero can never be black
        while no footage is present — everything else is theirs, verbatim */
     .video-container{background:
@@ -93,6 +126,17 @@
             </div>
     </main>
 
+
+    <!-- Floating Cyber-Bee: bobs, buzzes now and then, and talks to you -->
+    <div class="bee-float" id="beeFloat" role="button" tabindex="0" aria-label="Chat with Cyber-Bee">
+        <div class="bee-bubble" id="beeBubble">
+            Hey! What can I help you with? I can fill out forms, print things, and mail things out for you. 🐝
+        </div>
+        <div class="bee-body">
+            <img src="media/bee.png" alt="Cyber-Bee" id="beeImg">
+            <span class="bee-shake" aria-hidden="true"></span>
+        </div>
+    </div>
 
     <!-- Chat Window -->
     <div class="chat-overlay" id="chatOverlay"></div>
@@ -221,6 +265,33 @@
         }
         else { bubble('I can fill a form and mail it ($39), or print-and-mail a finished document (from $6). What do you need?'); askService(); }
     }
+
+    /* ── floating bee behaviour ── */
+    (function(){
+        var bee=document.getElementById('beeFloat'), img=document.getElementById('beeImg'),
+            bub=document.getElementById('beeBubble');
+        var lines=[
+            'Hey! What can I help you with? I can fill out forms, print things, and mail things out for you. 🐝',
+            'Got a form to send? Send it over and I\u2019ll fill it, print it and mail it.',
+            'Stuck on a government form? That\u2019s my favourite kind of puzzle.'
+        ];
+        var i=0, shown=false;
+        function say(){
+            bub.textContent=lines[i%lines.length]; i++;
+            bub.classList.add('show'); shown=true;
+            setTimeout(function(){ bub.classList.remove('show'); shown=false; }, 8000);
+        }
+        function buzz(){
+            img.classList.add('buzz');
+            setTimeout(function(){ img.classList.remove('buzz'); }, 1900);
+        }
+        bee.addEventListener('click',openChat);
+        bee.addEventListener('keydown',function(e){ if(e.key==='Enter') openChat(); });
+        setTimeout(say,1800);                       // greet on arrival
+        setInterval(function(){ if(!shown) say(); }, 14000);   // re-speak if quiet
+        setInterval(buzz,11000);                    // buzz + glow every 11s
+    })();
+
     typing.style.display='none';
     </script>
 </body>
