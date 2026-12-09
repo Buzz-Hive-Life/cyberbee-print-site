@@ -83,7 +83,9 @@
         background:rgba(255,255,255,.97);transform:rotate(45deg);border-radius:2px}
     @media(max-width:560px){
         #beeImg{width:88px}
-        .bee-bubble{max-width:190px;font-size:.78rem;padding:9px 12px}
+        /* on a phone there is no clear space for a bubble that never covers copy —
+           the bee itself is the invitation, and tapping it opens the conversation */
+        .bee-bubble{display:none}
         .bee-float{left:10px;bottom:10px}
     }
 
