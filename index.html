@@ -218,10 +218,7 @@
     function openChat(){
         document.getElementById('chatOverlay').classList.add('open');
         document.getElementById('chatWindow').classList.add('open');
-        if(!openChat.done){
-            openChat.done=true;
-            setTimeout(function(){ askService(); },600);
-        }
+        if(!openChat.done){ openChat.done=true; setTimeout(askService,600); }
     }
     function closeChat(){
         document.getElementById('chatOverlay').classList.remove('open');
@@ -232,22 +229,47 @@
     document.getElementById('chatSend').addEventListener('click',sendTyped);
     input.addEventListener('keydown',function(e){ if(e.key==='Enter') sendTyped(); });
 
+    /* ── one question at a time. A person answers piecemeal; the chat follows them. ── */
+    var FIELDS=[
+        {k:'to_name',   q:'Who is it going to? Full name is fine.'},
+        {k:'to_street', q:'Street address?'},
+        {k:'to_city',   q:'City or town?'},
+        {k:'to_prov',   q:'Province? ("NB" is fine)'},
+        {k:'to_postal', q:'Postal code? (like E1C 1A1)'},
+        {k:'email',     q:'Last one — your email, so I can confirm before anything is printed.'}
+    ];
+    var fi=-1;
+
+    function askNext(){
+        fi++;
+        if(fi>=FIELDS.length){ finish(); return; }
+        bubble(FIELDS[fi].q);
+    }
     function askService(){
+        fi=-1;
         bubble('What can I do for you?');
         chips([
             {label:'Fill a form & mail it — $39',go:function(){ order.service='Fill a form, print & mail ($39)'; askWhat(); }},
             {label:'Print & mail a document',go:function(){ order.service='Print & mail a finished document'; askWhat(); }},
             {label:'What does it cost?',go:function(){
-                bubble('A form filled, printed and mailed is $39. Print-and-mail only — where you send a finished document — starts at $6. Nothing is charged during the pilot: I confirm the price before anything is printed.');
+                bubble('A form filled, printed and mailed is $39. Print-and-mail only starts at $6. Nothing is charged during the pilot — I confirm the price before anything is printed.');
                 setTimeout(askService,900);
             }}
         ]);
     }
     function askWhat(){ bubble('What is the document? One line is fine.'); step=1; }
-    function askWhere(){ bubble('Where does it go? Name and street — "Jane Doe, 12 Main St".'); step=2; }
-    function askCity(){ bubble('And the city, province and postal code? "Moncton, NB, E1C 1A1"'); step=3; }
-    function askEmail(){ bubble('Last thing — your email, so I can confirm before anything is printed.'); step=4; }
 
+    function takeField(v){
+        var f=FIELDS[fi];
+        if(f.k==='to_postal' && !/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/.test(v)){
+            bubble('That doesn\u2019t look like a postal code — should be like E1C 1A1. Try again?'); return false;
+        }
+        if(f.k==='email' && v.indexOf('@')<0){
+            bubble('That doesn\u2019t look like an email — try again?'); return false;
+        }
+        order[f.k]=v;
+        return true;
+    }
     function finish(){
         var body=['ORDER REQUEST — Cyber-Bee Print & Mail','',
             'Service: '+order.service,'Document: '+order.what,'',
@@ -258,55 +280,35 @@
             +'&body='+encodeURIComponent(body);
         bubble('Got it:\n'+order.what+'\n→ '+order.to_name+', '+order.to_street+', '
             +order.to_city+' '+order.to_prov+' '+order.to_postal
-            +'\n\nTap below — your email opens pre-filled. Attach the document and send; I reply with the price and a confirmation.');
+            +'\n\nOne more step — your email opens pre-filled with the order. Attach the document and send it, and I reply with the price and a confirmation.');
         chips([{label:'📧 Open my email',go:function(){ window.location.href=url; }}]);
-        step=0;
+        step=0; fi=-1;
     }
+
     function sendTyped(){
         var v=(input.value||'').trim(); if(!v) return;
         input.value=''; bubble(v,'user');
-        if(step===1){ order.what=v; askWhere(); }
-        else if(step===2){
-            var p=v.split(','); order.to_name=(p[0]||v).trim(); order.to_street=(p[1]||'').trim(); askCity();
-        }
-        else if(step===3){
-            var q=v.split(',');
-            order.to_city=(q[0]||'').trim(); order.to_prov=(q[1]||'').trim(); order.to_postal=(q[2]||'').trim();
-            if(!order.to_city||!order.to_postal){ bubble('I need city, province and postal code — try "Moncton, NB, E1C 1A1".'); return; }
-            askEmail();
-        }
-        else if(step===4){
-            if(v.indexOf('@')<0){ bubble("That doesn't look like an email — try again?"); return; }
-            order.email=v; finish();
-        }
-        else { bubble('I can fill a form and mail it ($39), or print-and-mail a finished document (from $6). What do you need?'); askService(); }
-    }
 
-    /* ── floating bee behaviour ── */
-    (function(){
-        var bee=document.getElementById('beeFloat'), img=document.getElementById('beeImg'),
-            bub=document.getElementById('beeBubble');
-        var lines=[
-            'Hey! What can I help you with? I can fill out forms, print things, and mail things out for you.',
-            'Got a form to send? Send it over and I\u2019ll fill it, print it and mail it.',
-            'Stuck on a government form? That\u2019s my favourite kind of puzzle.'
-        ];
-        var i=0, shown=false;
-        function say(){
-            bub.textContent=lines[i%lines.length]; i++;
-            bub.classList.add('show'); shown=true;
-            setTimeout(function(){ bub.classList.remove('show'); shown=false; }, 8000);
+        if(step===1){ order.what=v; step=2; askNext(); return; }
+
+        /* a whole address typed at once is accepted, not punished */
+        if(fi>=0 && fi<=1 && v.indexOf(',')>0 && v.split(',').length>=3){
+            var p=v.split(',').map(function(x){return x.trim();}).filter(Boolean);
+            order.to_name=p[0]||''; order.to_street=p[1]||'';
+            order.to_city=p[2]||''; order.to_prov=(p[3]||'').toUpperCase();
+            order.to_postal=(p[4]||'').toUpperCase();
+            fi=FIELDS.length-1;                     // jump to the email question
+            if(!order.to_postal){ fi=FIELDS.findIndex(function(f){return f.k==='to_postal';}); }
+            bubble('Thanks — that covers the address.');
+            askNext(); return;
         }
-        function buzz(){
-            img.classList.add('buzz');
-            setTimeout(function(){ img.classList.remove('buzz'); }, 1900);
+
+        if(fi<0){                                    // idle: a stray message
+            bubble('I can fill a form and mail it ($39), or print-and-mail a finished document. Which is it?');
+            askService(); return;
         }
-        bee.addEventListener('click',openChat);
-        bee.addEventListener('keydown',function(e){ if(e.key==='Enter') openChat(); });
-        setTimeout(say,1800);                       // greet on arrival
-        setInterval(function(){ if(!shown) say(); }, 14000);   // re-speak if quiet
-        setInterval(buzz,11000);                    // buzz + glow every 11s
-    })();
+        if(takeField(v)){ askNext(); }
+    }
 
     typing.style.display='none';
     </script>
