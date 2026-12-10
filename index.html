@@ -281,7 +281,7 @@
         bubble('Got it:\n'+order.what+'\n→ '+order.to_name+', '+order.to_street+', '
             +order.to_city+' '+order.to_prov+' '+order.to_postal
             +'\n\nOne more step — your email opens pre-filled with the order. Attach the document and send it, and I reply with the price and a confirmation.');
-        chips([{label:'📧 Open my email',go:function(){ window.location.href=url; }}]);
+        chips([{label:'Open my email',go:function(){ window.location.href=url; }}]);
         step=0; fi=-1;
     }
 
