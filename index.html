@@ -184,6 +184,8 @@
         </div>
     </div>
 
+    <input type="file" id="pdfUpload" accept="application/pdf,.pdf" style="display:none">
+
     <script>
     /* ───────────────────────────────────────────────────────────────
        Copied structure, swapped content. The conversation asks only what the
@@ -271,18 +273,62 @@
         order[f.k]=v;
         return true;
     }
-    function finish(){
+    var UPLOAD_URL='https://intake-production-4a88c2ac.up.railway.app/upload';
+    var pdfInput=document.getElementById('pdfUpload');
+
+    function emailFallbackUrl(){
         var body=['ORDER REQUEST — Cyber-Bee Print & Mail','',
             'Service: '+order.service,'Document: '+order.what,'',
             'MAIL TO:',order.to_name,order.to_street,
             order.to_city+', '+order.to_prov+'  '+order.to_postal,'CANADA','',
             'CONTACT: '+order.email,'','Please attach the document to this email, then send.'].join('\n');
-        var url='mailto:buzz@hivelife.ca?subject='+encodeURIComponent('Order request — '+order.what)
+        return 'mailto:buzz@hivelife.ca?subject='+encodeURIComponent('Order request — '+order.what)
             +'&body='+encodeURIComponent(body);
+    }
+
+    function sendUpload(file){
+        if(!file) return;
+        bubble('Uploading '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' KB)…');
+        var fd=new FormData();
+        fd.append('file', file);
+        fd.append('order', JSON.stringify(order));
+        ['service','what','to_name','to_street','to_city','to_prov','to_postal','email'].forEach(function(k){
+            fd.append(k, order[k]||'');
+        });
+        fetch(UPLOAD_URL, {method:'POST', body:fd})
+        .then(function(r){
+            return r.json().catch(function(){return {};}).then(function(d){
+                if(!r.ok) throw new Error(d.detail || ('HTTP '+r.status));
+                return d;
+            });
+        })
+        .then(function(d){
+            var oid = d.order_id || d.id || 'received';
+            bubble('Got it! Order #'+oid+' is in — no email needed. I will check the fit, prepare your print-ready file, and email '+order.email+' before anything is printed.');
+            chips([{label:'Start another order', go:function(){ askService(); }}]);
+            step=0; fi=-1;
+        })
+        .catch(function(err){
+            bubble('Upload did not go through ('+err.message+'). You can try another PDF or send it by email instead:');
+            chips([
+                {label:'Try another PDF', go:function(){ pdfInput.value=''; pdfInput.click(); }},
+                {label:'Send by email instead', go:function(){ window.location.href=emailFallbackUrl(); }}
+            ]);
+        });
+    }
+
+    pdfInput.addEventListener('change', function(){
+        if(pdfInput.files && pdfInput.files[0]) sendUpload(pdfInput.files[0]);
+    });
+
+    function finish(){
         bubble('Got it:\n'+order.what+'\n→ '+order.to_name+', '+order.to_street+', '
             +order.to_city+' '+order.to_prov+' '+order.to_postal
-            +'\n\nOne more step — your email opens pre-filled with the order. Attach the document and send it, and I reply with the price and a confirmation.');
-        chips([{label:'Open my email',go:function(){ window.location.href=url; }}]);
+            +'\n\nLast step — attach your PDF right here. No email hop needed.');
+        chips([
+            {label:'Attach PDF & send order', go:function(){ pdfInput.value=''; pdfInput.click(); }},
+            {label:'Or send by email', go:function(){ window.location.href=emailFallbackUrl(); }}
+        ]);
         step=0; fi=-1;
     }
 
