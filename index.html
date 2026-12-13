@@ -114,9 +114,12 @@
 <body>
     <main class="hero-section" role="main">
         <div class="video-container" aria-hidden="true">
-            <!-- ▶ 40s continuous hero flow -->
-            <video class="video-bg video-1 active" muted playsinline preload="auto" loop autoplay>
+            <!-- ▶ original 10s opener (hero-1) -> 40s continuation (hero-2) -> loop -->
+            <video class="video-bg video-1 active" muted playsinline preload="auto" autoplay>
                 <source src="media/hero-1.mp4" type="video/mp4">
+            </video>
+            <video class="video-bg video-2" muted playsinline preload="auto">
+                <source src="media/hero-2.mp4" type="video/mp4">
             </video>
             <div class="video-overlay"></div>
             <div class="color-wash"></div>
@@ -187,6 +190,21 @@
        email to buzz@hivelife.ca. Nothing is printed before a human confirms.
        ─────────────────────────────────────────────────────────────── */
     var order={service:'',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',email:''};
+
+    // seamless hero video loop (hero-1 10s -> hero-2 40s -> hero-1 10s)
+    (function(){
+        var v1=document.querySelector('.video-1'), v2=document.querySelector('.video-2');
+        if(!v1||!v2) return;
+        function swap(from, to){
+            to.currentTime=0;
+            var p=to.play();
+            if(p&&p.catch) p.catch(function(){});
+            to.classList.add('active');
+            from.classList.remove('active');
+        }
+        v1.addEventListener('ended', function(){ swap(v1, v2); });
+        v2.addEventListener('ended', function(){ swap(v2, v1); });
+    })();
 
     var step=0;
     var msgBox=document.getElementById('chatMessages');
