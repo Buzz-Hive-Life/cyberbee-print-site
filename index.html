@@ -30,9 +30,9 @@
     .video-container{background:#050510;overflow:hidden;isolation:isolate}
     .video-overlay{background:linear-gradient(180deg,rgba(5,5,16,.44) 0%,rgba(5,5,16,.30) 50%,rgba(5,5,16,.54) 100%)}
     .hero-text{text-shadow:0 2px 22px rgba(5,5,16,.85)}
-    .cyber-bee{width:190px;height:auto;max-width:44vw;filter:drop-shadow(0 14px 28px rgba(255,184,0,.42))}
+    .cyber-bee{width:265px;height:auto;max-width:52vw;filter:drop-shadow(0 16px 34px rgba(255,184,0,.48))}
     @media(max-width:560px){
-        .cyber-bee{width:140px}
+        .cyber-bee{width:190px}
     }
     </style>
 </head>
@@ -100,31 +100,110 @@
     <input type="file" id="pdfUpload" accept="application/pdf,.pdf" style="display:none">
 
     <script>
-    // ============ HERO VIDEO + FADING TEXT SYNC (cyberbee.tours flow) ============
-    var sceneContent = [
-        {
+    // ============ SCENE-SYNCED HERO TEXT + SPEECH BUBBLE ============
+    // hero-1 (10s): Office opener
+    // hero-2 (40s): 0-10s Christmas · 10-20s Valentine's · 20-30s Halloween · 30-40s Birthday
+    var SCENES = {
+        office: {
             title: "Fill. Print. Mail.",
-            subtitle: "Send a form or a document. Cyber-Bee fills it, checks the print fit, and mails it out — no print shop, no trip across town."
+            subtitle: "Send a form or a document. Cyber-Bee fills it, checks the print fit, and mails it out — no print shop, no trip across town.",
+            bubbles: ["I'm here to help! 🐝", "I can fill out forms!", "Click me to get started!"]
         },
-        {
-            title: "From Your Screen to Their Door.",
-            subtitle: "Holiday cards, forms, and business mailings — prepared, printed in crisp colour, and delivered right to the mailbox."
+        xmas: {
+            title: "Holiday Magic, Delivered.",
+            subtitle: "Custom Christmas cards printed in crisp colour and mailed straight to their door — no stamp-licking required.",
+            bubbles: ["I create Xmas cards! 🎄", "No stamp-licking required!"]
+        },
+        valentine: {
+            title: "Signed, Sealed, Delivered with Love.",
+            subtitle: "Thoughtful Valentine's cards and notes — printed, enveloped, and flown right to their mailbox.",
+            bubbles: ["Need a Valentine card? 💌", "Cupid's got nothing on a Cyber-Bee!"]
+        },
+        halloween: {
+            title: "No Tricks. Just Crisp Print & Post.",
+            subtitle: "Spooky invites, party flyers, or seasonal notes — printed sharp and delivered right on time.",
+            bubbles: ["Boo! Scary good printing! 🎃", "Even ghosts hate post office lines!"]
+        },
+        birthday: {
+            title: "Never Miss a Birthday Again.",
+            subtitle: "Tell me who and when — I'll print the card, address the envelope, and get it there right on time.",
+            bubbles: ["Birthday card in a buzz! 🎂", "I'll even remember the address!"]
         }
-    ];
+    };
 
     var videos = document.querySelectorAll('.video-bg');
     var heroText = document.querySelector('.hero-text');
     var heroTitle = document.getElementById('heroTitle');
     var heroSubtitle = document.getElementById('heroSubtitle');
     var FADE_DURATION = 3;
-    var TEXT_FADE_DURATION = 1500;
+    var TEXT_FADE_DURATION = 900;
     var currentVideo = 0;
+    var currentSceneKey = 'office';
     var isTransitioning = false;
+    var textFadeTimer = null;
 
-    function updateText(index){
-        heroTitle.textContent = sceneContent[index].title;
-        heroSubtitle.textContent = sceneContent[index].subtitle;
+    var cyberBee = document.getElementById('cyberBee');
+    var speechBubble = document.getElementById('speechBubble');
+    var speechText = document.getElementById('speechText');
+    var sceneBubbleIdx = 0;
+    var speechInterval = null;
+    var chatOpen = false;
+
+    function triggerBuzz(){
+        cyberBee.classList.remove('buzzing');
+        void cyberBee.offsetWidth;
+        cyberBee.classList.add('buzzing');
+        setTimeout(function(){ cyberBee.classList.remove('buzzing'); }, 350);
     }
+
+    function showSpeechBubble(){ if(!chatOpen) speechBubble.classList.add('visible'); }
+    function hideSpeechBubble(){ speechBubble.classList.remove('visible'); }
+
+    function setBubbleText(txt){
+        if(chatOpen) return;
+        hideSpeechBubble();
+        setTimeout(function(){
+            speechText.textContent = txt;
+            showSpeechBubble();
+        }, 280);
+    }
+
+    function setScene(key){
+        if(key === currentSceneKey) return;
+        currentSceneKey = key;
+        sceneBubbleIdx = 0;
+        var sc = SCENES[key];
+        if(textFadeTimer) clearTimeout(textFadeTimer);
+        heroText.classList.add('fading-out');
+        textFadeTimer = setTimeout(function(){
+            heroTitle.textContent = sc.title;
+            heroSubtitle.textContent = sc.subtitle;
+            heroText.classList.remove('fading-out');
+            heroText.classList.add('fading-in');
+            void heroText.offsetWidth;
+            heroText.classList.remove('fading-in');
+        }, TEXT_FADE_DURATION);
+
+        setBubbleText(sc.bubbles[0]);
+        triggerBuzz();
+    }
+
+    function startSpeechRotation(){
+        if(speechInterval) clearInterval(speechInterval);
+        showSpeechBubble();
+        speechInterval = setInterval(function(){
+            var list = SCENES[currentSceneKey].bubbles;
+            sceneBubbleIdx = (sceneBubbleIdx + 1) % list.length;
+            setBubbleText(list[sceneBubbleIdx]);
+        }, 4500);
+    }
+    function stopSpeechRotation(){
+        clearInterval(speechInterval);
+        speechInterval = null;
+        hideSpeechBubble();
+    }
+    setTimeout(startSpeechRotation, 1500);
+    setInterval(triggerBuzz, 5500);
 
     function crossfadeToNext(){
         if(isTransitioning || videos.length < 2) return;
@@ -134,15 +213,7 @@
         var currentVid = videos[prevIndex];
         var nextVid = videos[nextIndex];
 
-        heroText.classList.add('fading-out');
-        setTimeout(function(){
-            updateText(nextIndex);
-            heroText.classList.remove('fading-out');
-            heroText.classList.add('fading-in');
-            void heroText.offsetWidth;
-            heroText.classList.remove('fading-in');
-        }, TEXT_FADE_DURATION);
-
+        setScene(nextIndex === 0 ? 'office' : 'xmas');
         nextVid.currentTime = 0;
         var p = nextVid.play();
         if(p && p.catch) p.catch(function(){});
@@ -157,10 +228,17 @@
         }, FADE_DURATION * 1000);
     }
 
+    var H2_KEYS = ['xmas', 'valentine', 'halloween', 'birthday'];
     videos.forEach(function(video, index){
         var hasTriggeredFade = false;
         video.addEventListener('timeupdate', function(){
             if(!video.duration) return;
+            if(index === 1 && currentVideo === 1 && !isTransitioning){
+                var idx = Math.min(3, Math.floor(video.currentTime / 10));
+                if(video.duration - video.currentTime > FADE_DURATION){
+                    setScene(H2_KEYS[idx]);
+                }
+            }
             var timeRemaining = video.duration - video.currentTime;
             if(timeRemaining <= FADE_DURATION && !hasTriggeredFade && index === currentVideo){
                 hasTriggeredFade = true;
@@ -173,52 +251,9 @@
         });
     });
 
-    // ============ CYBER-BEE MASCOT, BUZZING & SPEECH BUBBLE ============
-    var cyberBee = document.getElementById('cyberBee');
-    var speechBubble = document.getElementById('speechBubble');
-    var speechText = document.getElementById('speechText');
-    var speechPhrases = [
-        "I'm here to help! 🐝",
-        "I can fill out forms!",
-        "I can print and mail!",
-        "I can help your business!",
-        "I create Xmas cards! 🎄",
-        "Click me to get started!"
-    ];
-    var currentPhraseIndex = 0;
-    var speechInterval = null;
-
-    function showSpeechBubble(){ speechBubble.classList.add('visible'); }
-    function hideSpeechBubble(){ speechBubble.classList.remove('visible'); }
-    function rotateSpeechPhrase(){
-        hideSpeechBubble();
-        setTimeout(function(){
-            currentPhraseIndex = (currentPhraseIndex + 1) % speechPhrases.length;
-            speechText.textContent = speechPhrases[currentPhraseIndex];
-            showSpeechBubble();
-        }, 400);
-    }
-    function startSpeechRotation(){
-        if(speechInterval) clearInterval(speechInterval);
-        showSpeechBubble();
-        speechInterval = setInterval(rotateSpeechPhrase, 5000);
-    }
-    function stopSpeechRotation(){
-        clearInterval(speechInterval);
-        speechInterval = null;
-        hideSpeechBubble();
-    }
-    setTimeout(startSpeechRotation, 2000);
-
-    // Buzz/vibrate periodically so Cyber-Bee feels alive
-    setInterval(function(){
-        cyberBee.classList.add('buzzing');
-        setTimeout(function(){ cyberBee.classList.remove('buzzing'); }, 350);
-    }, 8000);
-
     // ============ CHAT WINDOW & DIRECT PDF UPLOAD ============
     var order={service:'',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',email:''};
-    var step=0;
+    var step=0; // 0=idle, 1=awaiting_what, 2=awaiting_fields, 3=awaiting_pdf
     var msgBox=document.getElementById('chatMessages');
     var interests=document.getElementById('onboardingInterests');
     var typing=document.getElementById('typingBuzzIndicator');
@@ -238,12 +273,19 @@
             var b=document.createElement('button');
             b.className='interest-chip';
             b.textContent=c.label;
-            b.onclick=function(){ interests.innerHTML=''; bubble(c.label,'user'); c.go(); };
+            b.onclick=function(){
+                if(!c.keep){
+                    interests.innerHTML='';
+                    bubble(c.label,'user');
+                }
+                c.go();
+            };
             interests.appendChild(b);
         });
         msgBox.scrollTop=msgBox.scrollHeight;
     }
     function openChat(){
+        chatOpen = true;
         stopSpeechRotation();
         document.getElementById('chatOverlay').classList.add('open');
         document.getElementById('chatWindow').classList.add('open');
@@ -251,6 +293,7 @@
         setTimeout(function(){ input.focus(); },300);
     }
     function closeChat(){
+        chatOpen = false;
         document.getElementById('chatOverlay').classList.remove('open');
         document.getElementById('chatWindow').classList.remove('open');
         startSpeechRotation();
@@ -262,7 +305,6 @@
     document.getElementById('chatSend').addEventListener('click',sendTyped);
     input.addEventListener('keydown',function(e){ if(e.key==='Enter') sendTyped(); });
 
-    /* ── one question at a time. A person answers piecemeal; the chat follows them. ── */
     var FIELDS=[
         {k:'to_name',   q:'Who is it going to? Full name is fine.'},
         {k:'to_street', q:'Street address?'},
@@ -279,7 +321,7 @@
         bubble(FIELDS[fi].q);
     }
     function askService(){
-        fi=-1;
+        fi=-1; step=0;
         bubble('What can I do for you?');
         chips([
             {label:'Fill a form & mail it — $39',go:function(){ order.service='Fill a form, print & mail ($39)'; askWhat(); }},
@@ -316,8 +358,17 @@
             +'&body='+encodeURIComponent(body);
     }
 
+    function showUploadChips(){
+        chips([
+            {label:'Attach PDF & send order', keep:true, go:function(){ pdfInput.value=''; pdfInput.click(); }},
+            {label:'Or send by email', keep:true, go:function(){ window.location.href=emailFallbackUrl(); }},
+            {label:'Change details / start over', go:function(){ askService(); }}
+        ]);
+    }
+
     function sendUpload(file){
         if(!file) return;
+        interests.innerHTML='';
         bubble('Uploading '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' KB)…');
         var fd=new FormData();
         fd.append('file', file);
@@ -335,15 +386,15 @@
         .then(function(d){
             var oid = d.order_id || d.id || 'received';
             bubble('Got it! Order #'+oid+' is in — no email needed. I will check the fit, prepare your print-ready file, and email '+order.email+' before anything is printed.');
-            chips([{label:'Start another order', go:function(){ askService(); }}]);
-            step=0; fi=-1;
+            step=3; fi=-1;
+            chips([
+                {label:'Attach a different PDF', keep:true, go:function(){ pdfInput.value=''; pdfInput.click(); }},
+                {label:'Start another order', go:function(){ askService(); }}
+            ]);
         })
         .catch(function(err){
-            bubble('Upload did not go through ('+err.message+'). You can try another PDF or send it by email instead:');
-            chips([
-                {label:'Try another PDF', go:function(){ pdfInput.value=''; pdfInput.click(); }},
-                {label:'Send by email instead', go:function(){ window.location.href=emailFallbackUrl(); }}
-            ]);
+            bubble('Upload did not go through ('+err.message+'). Try another PDF or send by email:');
+            showUploadChips();
         });
     }
 
@@ -352,23 +403,34 @@
     });
 
     function finish(){
+        step=3; fi=-1;
         bubble('Got it:\n'+order.what+'\n→ '+order.to_name+', '+order.to_street+', '
             +order.to_city+' '+order.to_prov+' '+order.to_postal
             +'\n\nLast step — attach your PDF right here. No email hop needed.');
-        chips([
-            {label:'Attach PDF & send order', go:function(){ pdfInput.value=''; pdfInput.click(); }},
-            {label:'Or send by email', go:function(){ window.location.href=emailFallbackUrl(); }}
-        ]);
-        step=0; fi=-1;
+        showUploadChips();
     }
 
     function sendTyped(){
         var v=(input.value||'').trim(); if(!v) return;
         input.value=''; bubble(v,'user');
 
+        if(step===3){
+            if(/attach|pdf|upload|file|send/i.test(v)){
+                bubble('Tap "Attach PDF & send order" below to pick your PDF:');
+                showUploadChips();
+                pdfInput.value=''; pdfInput.click();
+                return;
+            }
+            if(/back|edit|change|address|restart|start over/i.test(v)){
+                askService(); return;
+            }
+            bubble('Your order details are saved! Tap "Attach PDF & send order" below (or "Change details" if you want to edit anything):');
+            showUploadChips();
+            return;
+        }
+
         if(step===1){ order.what=v; step=2; askNext(); return; }
 
-        /* a whole address typed at once is accepted, not punished */
         if(fi>=0 && fi<=1 && v.indexOf(',')>0 && v.split(',').length>=3){
             var p=v.split(',').map(function(x){return x.trim();}).filter(Boolean);
             order.to_name=p[0]||''; order.to_street=p[1]||'';
