@@ -128,7 +128,7 @@
         valentine: {
             title: "Signed, Sealed, Delivered with Love.",
             subtitle: "Thoughtful Valentine's cards and notes — printed, enveloped, and flown right to their mailbox.",
-            bubbles: ["Need a Valentine card? 💌", "Cupid's got nothing on a Cyber-Bee!"]
+            bubbles: ["Need a Valentine card? 💌", "Cupid's got nothing on Cyberbee!"]
         },
         halloween: {
             title: "No Tricks. Just Crisp Print & Post.",
@@ -301,6 +301,8 @@
                     bubble(c.label,'user');
                 }
                 c.go();
+                /* keep the keyboard up on a phone: this runs inside the tap gesture */
+                try{ input.focus(); }catch(e){}
             };
             interests.appendChild(b);
         });
@@ -318,7 +320,17 @@
         chatOpen = false;
         document.getElementById('chatOverlay').classList.remove('open');
         document.getElementById('chatWindow').classList.remove('open');
+        resetChat();
         startSpeechRotation();
+    }
+    /* a closed conversation must never leak into the next one */
+    function resetChat(){
+        var msgs = msgBox.querySelectorAll('.chat-message');
+        for(var i=1;i<msgs.length;i++){ msgs[i].remove(); }
+        interests.innerHTML='';
+        resetOrder();
+        openChat.done = false;   // reopening starts the flow again, from the top
+        input.value='';
     }
     cyberBee.addEventListener('click',openChat);
     cyberBee.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openChat(); } });
