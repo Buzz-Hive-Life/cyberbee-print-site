@@ -263,7 +263,11 @@
     });
 
     // ============ CHAT WINDOW & DIRECT PDF UPLOAD ============
-    var order={service:'',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
+    var INTAKE_BASE='https://intake-production-4a88c2ac.up.railway.app';
+    var UPLOAD_URL=INTAKE_BASE+'/upload';
+    var TIER_PRICE={fill:'$39 CAD',print:'$6 CAD',fax:'$2 CAD'};
+    var order={service:'',tier:'fill',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
+    var lastOrder={id:'',tier:'fill'};
     var step=0; // 0=idle, 1=awaiting_what, 2=awaiting_fields, 3=awaiting_pdf, 4=complete
     var msgBox=document.getElementById('chatMessages');
     var interests=document.getElementById('onboardingInterests');
@@ -365,13 +369,13 @@
         bubble('What can I do for you?');
         chips([
             {label:'Fill a form & mail it — $39',go:function(){
-                order.service='Fill a form, print & mail ($39)'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
+                order.service='Fill a form, print & mail ($39)'; order.tier='fill'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
             {label:'Print & mail a document — from $6',go:function(){
-                order.service='Print & mail a finished document'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
-            {label:'Send a one-off fax — $1–$2',go:function(){
-                order.service='One-off fax ($1–$2, no subscription)'; order.mode='fax'; FIELDS=FAX_FIELDS; askWhat(); }},
+                order.service='Print & mail a finished document ($6)'; order.tier='print'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
+            {label:'Send a one-off fax — $2',go:function(){
+                order.service='One-off fax ($2, no subscription)'; order.tier='fax'; order.mode='fax'; FIELDS=FAX_FIELDS; askWhat(); }},
             {label:'What does it cost?',go:function(){
-                bubble('Fill a form, print and mail it: $39.  Print-and-mail a finished document: from $6.  A one-off fax: $1–$2, no subscription. Nothing is charged during the pilot — I confirm the price with you before anything is printed or sent.');
+                bubble('Fill a form, print and mail it: $39 CAD.  Print-and-mail a finished document: $6 CAD.  One-off fax: $2 CAD, no subscription. You can pay right here by card (test mode) after attaching your PDF.');
                 setTimeout(askService,1100);
             }},
             {label:'How does it work?',go:function(){
@@ -396,7 +400,6 @@
         order[f.k]=v;
         return true;
     }
-    var UPLOAD_URL='https://intake-production-4a88c2ac.up.railway.app/upload';
     var pdfInput=document.getElementById('pdfUpload');
 
     function destinationLine(){
@@ -426,20 +429,37 @@
 
     function completionHtml(oid){
         var verb = order.mode==='fax' ? 'faxed' : 'printed and mailed';
+        var price = TIER_PRICE[order.tier] || '$39 CAD';
         return '<div class="order-card">'
             +'<div class="oc-h">✅ ORDER #'+esc(oid)+' RECEIVED</div>'
             +'<div class="oc-row"><span class="oc-k">Document:</span> '+esc(order.what)+'</div>'
             +'<div class="oc-row"><span class="oc-k">Service:</span> '+esc(order.service)+'</div>'
             +'<div class="oc-row">'+esc(destinationLine())+'</div>'
             +'<div class="oc-row"><span class="oc-k">Contact:</span> '+esc(order.email)+'</div>'
-            +'<div class="oc-row" style="margin-top:9px"><b>What happens next</b></div>'
-            +'<ol>'
-            +'<li>I check the file (print fit, or fax legibility) — you get an email if anything is off.</li>'
-            +'<li>You confirm the price in that email. Nothing is charged until you say go.</li>'
-            +'<li>Then it gets '+verb+', and I email you the confirmation.</li>'
-            +'</ol>'
-            +'<div class="oc-pay">Payment: pilot — no charge today. Card checkout is being wired; you will never be charged without confirming first.</div>'
+            +'<div class="oc-pay">Total: '+esc(price)+' (Stripe test mode — card 4242 4242 4242 4242). Tap <b>Pay now</b> below to complete checkout right here, then it gets '+verb+'.</div>'
             +'</div>';
+    }
+
+    function startCheckout(oid, tier){
+        bubble('Opening Stripe test checkout for Order #'+oid+'…');
+        fetch(INTAKE_BASE+'/checkout', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({order_id:oid, service_tier:tier||'fill'})
+        })
+        .then(function(r){
+            return r.json().catch(function(){return {};}).then(function(d){
+                if(!r.ok || !d.checkout_url) throw new Error(d.detail || ('HTTP '+r.status));
+                return d;
+            });
+        })
+        .then(function(d){
+            window.location.href = d.checkout_url;
+        })
+        .catch(function(err){
+            bubble('Could not start checkout ('+err.message+'). Your order #'+oid+' is still saved — try again or start a new order.');
+            showDoneChips(oid, tier);
+        });
     }
 
     function showUploadChips(){
@@ -449,14 +469,18 @@
             {label:'Change details / start over', go:function(){ resetOrder(); askService(); }}
         ]);
     }
-    function showDoneChips(){
-        chips([
-            {label:'Start another order', go:function(){ resetOrder(); askService(); }},
-            {label:'Done — close this', keep:true, go:function(){ closeChat(); }}
-        ]);
+    function showDoneChips(oid, tier){
+        var price = TIER_PRICE[tier||order.tier] || '$39 CAD';
+        var list = [];
+        if(oid){
+            list.push({label:'Pay now ('+price+' — test mode)', keep:true, go:function(){ startCheckout(oid, tier||order.tier); }});
+        }
+        list.push({label:'Start another order', go:function(){ resetOrder(); askService(); }});
+        list.push({label:'Done — close this', keep:true, go:function(){ closeChat(); }});
+        chips(list);
     }
     function resetOrder(){
-        order={service:'',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
+        order={service:'',tier:'fill',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
         FIELDS=MAIL_FIELDS; fi=-1; step=0;
     }
 
@@ -467,7 +491,7 @@
         var fd=new FormData();
         fd.append('file', file);
         fd.append('order', JSON.stringify(order));
-        ['service','mode','what','to_name','to_street','to_city','to_prov','to_postal','fax_to','email'].forEach(function(k){
+        ['service','tier','mode','what','to_name','to_street','to_city','to_prov','to_postal','fax_to','email'].forEach(function(k){
             fd.append(k, order[k]||'');
         });
         fetch(UPLOAD_URL, {method:'POST', body:fd})
@@ -479,9 +503,10 @@
         })
         .then(function(d){
             var oid = d.order_id || d.id || 'received';
+            lastOrder = {id:oid, tier:order.tier};
             step=4; fi=-1;
             htmlBubble(completionHtml(oid));
-            showDoneChips();
+            showDoneChips(oid, order.tier);
         })
         .catch(function(err){
             bubble('Upload did not go through ('+err.message+'). Try another PDF or send it by email:');
@@ -552,6 +577,45 @@
     }
 
     typing.style.display='none';
+
+    // ============ STRIPE RETURN HANDLER (?paid=... / ?cancelled=...) ============
+    (function(){
+        var qs = new URLSearchParams(window.location.search);
+        var paidOid = qs.get('paid');
+        var sid = qs.get('session_id');
+        var cancelOid = qs.get('cancelled');
+        if(!paidOid && !cancelOid) return;
+        openChat.done = true;
+        openChat();
+        if(window.history && window.history.replaceState){
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if(paidOid && sid){
+            bubble('Verifying your test payment for Order #'+paidOid+'…');
+            fetch(INTAKE_BASE+'/checkout/status?session_id='+encodeURIComponent(sid))
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                var amt = d.amount_cents ? ('$'+(d.amount_cents/100).toFixed(2)+' '+(d.currency||'cad').toUpperCase()) : '';
+                if(d.payment_status === 'paid' || d.paid){
+                    htmlBubble('<div class="order-card">'
+                        +'<div class="oc-h">✅ PAYMENT CONFIRMED — ORDER #'+esc(paidOid)+'</div>'
+                        +(amt?'<div class="oc-row"><span class="oc-k">Paid:</span> '+esc(amt)+' (Stripe test mode)</div>':'')
+                        +'<div class="oc-row">Your order is verified and queued for production. A copy of your receipt is on its way to your email.</div>'
+                        +'</div>');
+                } else {
+                    bubble('Order #'+paidOid+' returned with status: '+(d.payment_status||'pending')+'.');
+                }
+                showDoneChips('', '');
+            })
+            .catch(function(err){
+                bubble('Could not verify payment status ('+err.message+'). Order #'+paidOid+' is still saved.');
+                showDoneChips('', '');
+            });
+        } else if(cancelOid){
+            bubble('Checkout was cancelled — Order #'+cancelOid+' is still saved if you want to try again.');
+            showDoneChips(cancelOid, 'fill');
+        }
+    })();
     </script>
 </body>
 
