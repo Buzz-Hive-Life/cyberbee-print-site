@@ -13,6 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;500&family=Space+Grotesk:wght@500;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://js.stripe.com/v3/"></script>
 
     <script type="application/ld+json">
     {
@@ -45,6 +46,7 @@
     .order-card li{margin:3px 0}
     .order-card .oc-pay{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);
         color:var(--cyber-yellow);font-weight:500}
+    .stripe-embed-wrap{margin:10px 0;border-radius:14px;overflow:hidden;background:#fff;padding:6px;min-height:280px}
     </style>
 </head>
 
@@ -329,6 +331,7 @@
     }
     /* a closed conversation must never leak into the next one */
     function resetChat(){
+        destroyEmbeddedCheckout();
         var msgs = msgBox.querySelectorAll('.chat-message');
         for(var i=1;i<msgs.length;i++){ msgs[i].remove(); }
         interests.innerHTML='';
@@ -440,24 +443,75 @@
             +'</div>';
     }
 
+    var activeEmbeddedCheckout = null;
+    function destroyEmbeddedCheckout(){
+        if(activeEmbeddedCheckout){
+            try{ activeEmbeddedCheckout.destroy(); }catch(e){}
+            activeEmbeddedCheckout = null;
+        }
+    }
+
+    function verifyPaymentInChat(oid, sid){
+        bubble('Verifying payment for Order #'+oid+'…');
+        fetch(INTAKE_BASE+'/checkout/status?session_id='+encodeURIComponent(sid))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            var amt = d.amount_cents ? ('$'+(d.amount_cents/100).toFixed(2)+' '+(d.currency||'cad').toUpperCase()) : '';
+            if(d.payment_status === 'paid' || d.paid){
+                htmlBubble('<div class="order-card">'
+                    +'<div class="oc-h">✅ PAYMENT CONFIRMED — ORDER #'+esc(oid)+'</div>'
+                    +(amt?'<div class="oc-row"><span class="oc-k">Paid:</span> '+esc(amt)+' (Stripe test mode)</div>':'')
+                    +'<div class="oc-row">Your order is verified and queued for production. A receipt has been emailed to you.</div>'
+                    +'</div>');
+            } else {
+                bubble('Order #'+oid+' status: '+(d.payment_status||'pending')+'.');
+            }
+            showDoneChips('', '');
+        })
+        .catch(function(err){
+            bubble('Could not verify payment status ('+err.message+'). Order #'+oid+' is saved.');
+            showDoneChips('', '');
+        });
+    }
+
     function startCheckout(oid, tier){
-        bubble('Opening Stripe test checkout for Order #'+oid+'…');
+        if(typeof Stripe !== 'function'){
+            bubble('Stripe.js is still loading — please tap Pay now again in a moment.');
+            return;
+        }
+        interests.innerHTML='';
+        bubble('Loading card checkout right here for Order #'+oid+'…');
         fetch(INTAKE_BASE+'/checkout', {
             method:'POST',
             headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({order_id:oid, service_tier:tier||'fill'})
+            body:JSON.stringify({order_id:oid, service_tier:tier||'fill', embedded:true})
         })
         .then(function(r){
             return r.json().catch(function(){return {};}).then(function(d){
-                if(!r.ok || !d.checkout_url) throw new Error(d.detail || ('HTTP '+r.status));
+                if(!r.ok || !d.client_secret || !d.publishable_key) throw new Error(d.detail || ('HTTP '+r.status));
                 return d;
             });
         })
         .then(function(d){
-            window.location.href = d.checkout_url;
+            destroyEmbeddedCheckout();
+            var wrapId = 'stripeEmbed-'+oid.replace(/[^A-Za-z0-9_-]/g,'');
+            var host = htmlBubble('<div class="stripe-embed-wrap" id="'+wrapId+'"></div>');
+            var stripe = Stripe(d.publishable_key);
+            return stripe.initEmbeddedCheckout({
+                fetchClientSecret: function(){ return Promise.resolve(d.client_secret); },
+                onComplete: function(){
+                    destroyEmbeddedCheckout();
+                    if(host && host.parentNode) host.remove();
+                    verifyPaymentInChat(oid, d.session_id);
+                }
+            }).then(function(checkout){
+                activeEmbeddedCheckout = checkout;
+                checkout.mount('#'+wrapId);
+                msgBox.scrollTop = msgBox.scrollHeight;
+            });
         })
         .catch(function(err){
-            bubble('Could not start checkout ('+err.message+'). Your order #'+oid+' is still saved — try again or start a new order.');
+            bubble('Could not load embedded checkout ('+err.message+'). Try again or start a new order.');
             showDoneChips(oid, tier);
         });
     }
