@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050510">
-    <title>CYBER-BEE PRINT &amp; MAIL | Fill. Print. Mail.</title>
+    <title>CYBER-BEE PRINT &amp; MAIL | Fill. Print. Mail. Fax.</title>
     <meta name="description"
-        content="Documents filled, printed and mailed. Forms completed by an agent, checked for print correctness, and posted.">
+        content="Documents filled, printed, mailed — or faxed. Forms completed by an agent, checked for print correctness, and posted.">
 
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;500&family=Space+Grotesk:wght@500;600&display=swap"
@@ -19,9 +19,9 @@
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
       "name": "Cyber-Bee Print & Mail",
-      "description": "Documents filled, printed and mailed. Forms completed by an agent, checked for print correctness, and posted.",
+      "description": "Documents filled, printed, mailed — or faxed. Forms completed by an agent, checked for print correctness, and posted.",
       "url": "https://buzz-hive-life.github.io/cyberbee-print-site/",
-      "priceRange": "$6 - $39",
+      "priceRange": "$1 - $39",
       "areaServed": "Canada"
     }
     </script>
@@ -30,10 +30,21 @@
     .video-container{background:#050510;overflow:hidden;isolation:isolate}
     .video-overlay{background:linear-gradient(180deg,rgba(5,5,16,.44) 0%,rgba(5,5,16,.30) 50%,rgba(5,5,16,.54) 100%)}
     .hero-text{text-shadow:0 2px 22px rgba(5,5,16,.85)}
-    .cyber-bee{width:265px;height:auto;max-width:52vw;filter:drop-shadow(0 16px 34px rgba(255,184,0,.48))}
+    .cyber-bee{width:340px;height:auto;max-width:56vw;filter:drop-shadow(0 18px 38px rgba(255,184,0,.5))}
     @media(max-width:560px){
-        .cyber-bee{width:190px}
+        .cyber-bee{width:230px}
     }
+    /* the completed-order card — so the workflow visibly ENDS somewhere */
+    .order-card{border:1px solid rgba(255,184,0,.45);border-radius:14px;padding:13px 15px;
+        background:rgba(255,184,0,.07);font-size:.88rem;line-height:1.5;color:#fff;margin:10px 0}
+    .order-card .oc-h{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.95rem;
+        color:var(--cyber-yellow);letter-spacing:.02em;margin-bottom:7px}
+    .order-card .oc-row{margin:3px 0;color:rgba(255,255,255,.88)}
+    .order-card .oc-k{color:rgba(255,255,255,.5);font-weight:300}
+    .order-card ol{margin:8px 0 0 18px;padding:0;color:rgba(255,255,255,.85)}
+    .order-card li{margin:3px 0}
+    .order-card .oc-pay{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);
+        color:var(--cyber-yellow);font-weight:500}
     </style>
 </head>
 
@@ -52,8 +63,8 @@
         </div>
         <div class="hero-content">
             <div class="hero-text">
-                <h1 id="heroTitle">Fill. Print. Mail.</h1>
-                <p class="hero-subtitle" id="heroSubtitle">Send a form or a document. Cyber-Bee fills it, checks the print fit, and mails it out — no print shop, no trip across town.</p>
+                <h1 id="heroTitle">Fill. Print. Mail. Fax.</h1>
+                <p class="hero-subtitle" id="heroSubtitle">Send a form or a document. Cyber-Bee fills it, checks the print fit, mails it — or faxes it. No print shop, no trip across town, no monthly plan.</p>
             </div>
         </div>
     </main>
@@ -75,14 +86,14 @@
             <div class="chat-header-info">
                 <h2 id="chatTitle" style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:500;color:#fff;">
                     Cyber-Bee</h2>
-                <span style="font-size:.72rem;color:rgba(255,255,255,.5);font-weight:200;">print · mail · form filling</span>
+                <span style="font-size:.72rem;color:rgba(255,255,255,.5);font-weight:200;">fill · print · mail · fax</span>
             </div>
             <button class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
         </div>
         <div class="chat-messages-wrapper">
             <div class="chat-messages" id="chatMessages">
                 <div class="chat-message bot">
-                    Hey there! 🐝 I'm Cyber-Bee. Tell me what you need done and I'll take it from there.
+                    Hey there! 🐝 I'm Cyber-Bee. Tell me what you need done and I'll take it from there — fill a form, print and mail a document, or send a one-off fax.
                 </div>
                 <div class="onboarding-interests" id="onboardingInterests"></div>
                 <div class="typing-indicator" id="typingBuzzIndicator">⚡🐝 Buzzing...</div>
@@ -105,9 +116,9 @@
     // hero-2 (40s): 0-10s Christmas · 10-20s Valentine's · 20-30s Halloween · 30-40s Birthday
     var SCENES = {
         office: {
-            title: "Fill. Print. Mail.",
-            subtitle: "Send a form or a document. Cyber-Bee fills it, checks the print fit, and mails it out — no print shop, no trip across town.",
-            bubbles: ["I'm here to help! 🐝", "I can fill out forms!", "Click me to get started!"]
+            title: "Fill. Print. Mail. Fax.",
+            subtitle: "Send a form or a document. Cyber-Bee fills it, checks the print fit, mails it — or faxes it. No print shop, no trip across town, no monthly plan.",
+            bubbles: ["I'm here to help! 🐝", "I can fill out forms!", "I can fax a document! 📠", "Click me to get started!"]
         },
         xmas: {
             title: "Holiday Magic, Delivered.",
@@ -252,8 +263,8 @@
     });
 
     // ============ CHAT WINDOW & DIRECT PDF UPLOAD ============
-    var order={service:'',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',email:''};
-    var step=0; // 0=idle, 1=awaiting_what, 2=awaiting_fields, 3=awaiting_pdf
+    var order={service:'',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
+    var step=0; // 0=idle, 1=awaiting_what, 2=awaiting_fields, 3=awaiting_pdf, 4=complete
     var msgBox=document.getElementById('chatMessages');
     var interests=document.getElementById('onboardingInterests');
     var typing=document.getElementById('typingBuzzIndicator');
@@ -266,6 +277,17 @@
         msgBox.insertBefore(d,interests);
         msgBox.scrollTop=msgBox.scrollHeight;
         return d;
+    }
+    function htmlBubble(html){
+        var d=document.createElement('div');
+        d.className='chat-message bot';
+        d.innerHTML=html;
+        msgBox.insertBefore(d,interests);
+        msgBox.scrollTop=msgBox.scrollHeight;
+        return d;
+    }
+    function esc(s){
+        return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
     function chips(list){
         interests.innerHTML='';
@@ -305,14 +327,20 @@
     document.getElementById('chatSend').addEventListener('click',sendTyped);
     input.addEventListener('keydown',function(e){ if(e.key==='Enter') sendTyped(); });
 
-    var FIELDS=[
+    // ── two recipients: a mailing address, or a fax number ──
+    var MAIL_FIELDS=[
         {k:'to_name',   q:'Who is it going to? Full name is fine.'},
         {k:'to_street', q:'Street address?'},
         {k:'to_city',   q:'City or town?'},
         {k:'to_prov',   q:'Province? ("NB" is fine)'},
         {k:'to_postal', q:'Postal code? (like E1C 1A1)'},
-        {k:'email',     q:'Last one — your email, so I can confirm before anything is printed.'}
+        {k:'email',     q:'Last one — your email, so I can confirm before anything is sent.'}
     ];
+    var FAX_FIELDS=[
+        {k:'fax_to', q:'Which fax number should it go to? (digits are fine, e.g. 506-555-1234)'},
+        {k:'email',  q:'Last one — your email, so I can confirm before it is sent.'}
+    ];
+    var FIELDS=MAIL_FIELDS;
     var fi=-1;
 
     function askNext(){
@@ -321,14 +349,22 @@
         bubble(FIELDS[fi].q);
     }
     function askService(){
-        fi=-1; step=0;
+        fi=-1; step=0; FIELDS=MAIL_FIELDS;
         bubble('What can I do for you?');
         chips([
-            {label:'Fill a form & mail it — $39',go:function(){ order.service='Fill a form, print & mail ($39)'; askWhat(); }},
-            {label:'Print & mail a document',go:function(){ order.service='Print & mail a finished document'; askWhat(); }},
+            {label:'Fill a form & mail it — $39',go:function(){
+                order.service='Fill a form, print & mail ($39)'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
+            {label:'Print & mail a document — from $6',go:function(){
+                order.service='Print & mail a finished document'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
+            {label:'Send a one-off fax — $1–$2',go:function(){
+                order.service='One-off fax ($1–$2, no subscription)'; order.mode='fax'; FIELDS=FAX_FIELDS; askWhat(); }},
             {label:'What does it cost?',go:function(){
-                bubble('A form filled, printed and mailed is $39. Print-and-mail only starts at $6. Nothing is charged during the pilot — I confirm the price before anything is printed.');
-                setTimeout(askService,900);
+                bubble('Fill a form, print and mail it: $39.  Print-and-mail a finished document: from $6.  A one-off fax: $1–$2, no subscription. Nothing is charged during the pilot — I confirm the price with you before anything is printed or sent.');
+                setTimeout(askService,1100);
+            }},
+            {label:'How does it work?',go:function(){
+                bubble('You attach your PDF here and tell me where it goes. I check that it prints cleanly, prepare the print-ready file and mailing label, and email you to confirm before anything goes out. For a fax I send it straight to the number you give me and email you the confirmation.');
+                setTimeout(askService,1100);
             }}
         ]);
     }
@@ -339,6 +375,9 @@
         if(f.k==='to_postal' && !/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/.test(v)){
             bubble('That doesn\u2019t look like a postal code — should be like E1C 1A1. Try again?'); return false;
         }
+        if(f.k==='fax_to' && v.replace(/\D/g,'').length < 10){
+            bubble('That doesn\u2019t look like a full fax number — 10 digits please (e.g. 506-555-1234). Try again?'); return false;
+        }
         if(f.k==='email' && v.indexOf('@')<0){
             bubble('That doesn\u2019t look like an email — try again?'); return false;
         }
@@ -348,22 +387,65 @@
     var UPLOAD_URL='https://intake-production-4a88c2ac.up.railway.app/upload';
     var pdfInput=document.getElementById('pdfUpload');
 
+    function destinationLine(){
+        if(order.mode==='fax') return 'FAX: '+order.fax_to;
+        return 'MAIL TO: '+order.to_name+', '+order.to_street+', '
+            +order.to_city+' '+order.to_prov+' '+order.to_postal;
+    }
+
     function emailFallbackUrl(){
         var body=['ORDER REQUEST — Cyber-Bee Print & Mail','',
             'Service: '+order.service,'Document: '+order.what,'',
-            'MAIL TO:',order.to_name,order.to_street,
-            order.to_city+', '+order.to_prov+'  '+order.to_postal,'CANADA','',
+            destinationLine(),'CANADA','',
             'CONTACT: '+order.email,'','Please attach the document to this email, then send.'].join('\n');
         return 'mailto:buzz@hivelife.ca?subject='+encodeURIComponent('Order request — '+order.what)
             +'&body='+encodeURIComponent(body);
+    }
+
+    function summaryHtml(heading){
+        return '<div class="order-card">'
+            +'<div class="oc-h">'+heading+'</div>'
+            +'<div class="oc-row"><span class="oc-k">Document:</span> '+esc(order.what)+'</div>'
+            +'<div class="oc-row"><span class="oc-k">Service:</span> '+esc(order.service)+'</div>'
+            +'<div class="oc-row">'+esc(destinationLine())+'</div>'
+            +'<div class="oc-row"><span class="oc-k">Contact:</span> '+esc(order.email)+'</div>'
+            +'</div>';
+    }
+
+    function completionHtml(oid){
+        var verb = order.mode==='fax' ? 'faxed' : 'printed and mailed';
+        return '<div class="order-card">'
+            +'<div class="oc-h">✅ ORDER #'+esc(oid)+' RECEIVED</div>'
+            +'<div class="oc-row"><span class="oc-k">Document:</span> '+esc(order.what)+'</div>'
+            +'<div class="oc-row"><span class="oc-k">Service:</span> '+esc(order.service)+'</div>'
+            +'<div class="oc-row">'+esc(destinationLine())+'</div>'
+            +'<div class="oc-row"><span class="oc-k">Contact:</span> '+esc(order.email)+'</div>'
+            +'<div class="oc-row" style="margin-top:9px"><b>What happens next</b></div>'
+            +'<ol>'
+            +'<li>I check the file (print fit, or fax legibility) — you get an email if anything is off.</li>'
+            +'<li>You confirm the price in that email. Nothing is charged until you say go.</li>'
+            +'<li>Then it gets '+verb+', and I email you the confirmation.</li>'
+            +'</ol>'
+            +'<div class="oc-pay">Payment: pilot — no charge today. Card checkout is being wired; you will never be charged without confirming first.</div>'
+            +'</div>';
     }
 
     function showUploadChips(){
         chips([
             {label:'Attach PDF & send order', keep:true, go:function(){ pdfInput.value=''; pdfInput.click(); }},
             {label:'Or send by email', keep:true, go:function(){ window.location.href=emailFallbackUrl(); }},
-            {label:'Change details / start over', go:function(){ askService(); }}
+            {label:'Change details / start over', go:function(){ resetOrder(); askService(); }}
         ]);
+    }
+    function showDoneChips(){
+        chips([
+            {label:'Start another order', go:function(){ resetOrder(); askService(); }},
+            {label:'Done — close this', keep:true, go:function(){ closeChat(); }}
+        ]);
+    }
+    function resetOrder(){
+        order={service:'',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
+        FIELDS=MAIL_FIELDS; fi=-1; step=0;
     }
 
     function sendUpload(file){
@@ -373,7 +455,7 @@
         var fd=new FormData();
         fd.append('file', file);
         fd.append('order', JSON.stringify(order));
-        ['service','what','to_name','to_street','to_city','to_prov','to_postal','email'].forEach(function(k){
+        ['service','mode','what','to_name','to_street','to_city','to_prov','to_postal','fax_to','email'].forEach(function(k){
             fd.append(k, order[k]||'');
         });
         fetch(UPLOAD_URL, {method:'POST', body:fd})
@@ -385,15 +467,12 @@
         })
         .then(function(d){
             var oid = d.order_id || d.id || 'received';
-            bubble('Got it! Order #'+oid+' is in — no email needed. I will check the fit, prepare your print-ready file, and email '+order.email+' before anything is printed.');
-            step=3; fi=-1;
-            chips([
-                {label:'Attach a different PDF', keep:true, go:function(){ pdfInput.value=''; pdfInput.click(); }},
-                {label:'Start another order', go:function(){ askService(); }}
-            ]);
+            step=4; fi=-1;
+            htmlBubble(completionHtml(oid));
+            showDoneChips();
         })
         .catch(function(err){
-            bubble('Upload did not go through ('+err.message+'). Try another PDF or send by email:');
+            bubble('Upload did not go through ('+err.message+'). Try another PDF or send it by email:');
             showUploadChips();
         });
     }
@@ -404,15 +483,25 @@
 
     function finish(){
         step=3; fi=-1;
-        bubble('Got it:\n'+order.what+'\n→ '+order.to_name+', '+order.to_street+', '
-            +order.to_city+' '+order.to_prov+' '+order.to_postal
-            +'\n\nLast step — attach your PDF right here. No email hop needed.');
+        htmlBubble(summaryHtml('📋 YOUR ORDER — one step left'));
+        bubble('Attach your PDF right here and it is in. No email hop needed.');
         showUploadChips();
     }
 
     function sendTyped(){
         var v=(input.value||'').trim(); if(!v) return;
         input.value=''; bubble(v,'user');
+
+        if(step===4){
+            if(/another|new|again/i.test(v)){ resetOrder(); askService(); return; }
+            if(/done|close|bye|thanks|thank you/i.test(v)){
+                bubble('Pleasure doing business! 🐝 Your order is in — watch your inbox for the confirmation.');
+                closeChat(); return;
+            }
+            bubble('That order is already in the hive ✅ — say "another" for a new one, or close this whenever you like.');
+            showDoneChips();
+            return;
+        }
 
         if(step===3){
             if(/attach|pdf|upload|file|send/i.test(v)){
@@ -422,7 +511,7 @@
                 return;
             }
             if(/back|edit|change|address|restart|start over/i.test(v)){
-                askService(); return;
+                resetOrder(); askService(); return;
             }
             bubble('Your order details are saved! Tap "Attach PDF & send order" below (or "Change details" if you want to edit anything):');
             showUploadChips();
@@ -431,7 +520,8 @@
 
         if(step===1){ order.what=v; step=2; askNext(); return; }
 
-        if(fi>=0 && fi<=1 && v.indexOf(',')>0 && v.split(',').length>=3){
+        /* a whole mailing address typed at once is accepted, not punished */
+        if(order.mode==='mail' && fi>=0 && fi<=1 && v.indexOf(',')>0 && v.split(',').length>=3){
             var p=v.split(',').map(function(x){return x.trim();}).filter(Boolean);
             order.to_name=p[0]||''; order.to_street=p[1]||'';
             order.to_city=p[2]||''; order.to_prov=(p[3]||'').toUpperCase();
@@ -443,7 +533,7 @@
         }
 
         if(fi<0){
-            bubble('I can fill a form and mail it ($39), or print-and-mail a finished document. Which is it?');
+            bubble('I can fill a form and mail it ($39), print-and-mail a document (from $6), or send a one-off fax ($1–$2). Which is it?');
             askService(); return;
         }
         if(takeField(v)){ askNext(); }
