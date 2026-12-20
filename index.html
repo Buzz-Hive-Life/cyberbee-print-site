@@ -267,7 +267,7 @@
     // ============ CHAT WINDOW & DIRECT PDF UPLOAD ============
     var INTAKE_BASE='https://intake-production-4a88c2ac.up.railway.app';
     var UPLOAD_URL=INTAKE_BASE+'/upload';
-    var TIER_PRICE={fill:'$39 CAD',print:'$6 CAD',fax:'$2 CAD'};
+    var TIER_PRICE={fill:'$39 CAD',print:'$19 CAD',fax:'$2 CAD'};
     var order={service:'',tier:'fill',mode:'mail',what:'',to_name:'',to_street:'',to_city:'',to_prov:'',to_postal:'',fax_to:'',email:''};
     var lastOrder={id:'',tier:'fill'};
     var step=0; // 0=idle, 1=awaiting_what, 2=awaiting_fields, 3=awaiting_pdf, 4=complete
@@ -373,11 +373,13 @@
         chips([
             {label:'Fill a form & mail it — $39',go:function(){
                 order.service='Fill a form, print & mail ($39)'; order.tier='fill'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
+            {label:'Print & mail a document — $19',go:function(){
+                order.service='Print & mail a finished document ($19)'; order.tier='print'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
             {label:'Send a one-off fax — $2',go:function(){
                 order.service='One-off fax ($2, no subscription)'; order.tier='fax'; order.mode='fax'; FIELDS=FAX_FIELDS; askWhat(); }},
             {label:'What does it cost?',go:function(){
-                bubble('A form filled, printed and mailed: $39 CAD.  One-off fax: $2 CAD, no subscription. The price is for the document work — postage is a pass-through, not where the value is. You can pay right here by card (test mode) after attaching your PDF.');
-                setTimeout(askService,1300);
+                bubble('Fill a form, print and mail it: $39 CAD.  Print-and-mail a finished document: $19 CAD.  One-off fax: $2 CAD, no subscription. The price is for the document work — postage is a pass-through, not where the value is. You can pay right here by card (test mode) after attaching your PDF.');
+                setTimeout(askService,1500);
             }},
             {label:'How does it work?',go:function(){
                 bubble('You attach your PDF here and tell me where it goes. I check that it prints cleanly, prepare the print-ready file and mailing label, and email you to confirm before anything goes out. For a fax I send it straight to the number you give me and email you the confirmation.');
