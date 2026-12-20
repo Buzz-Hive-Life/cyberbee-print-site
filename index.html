@@ -373,13 +373,11 @@
         chips([
             {label:'Fill a form & mail it — $39',go:function(){
                 order.service='Fill a form, print & mail ($39)'; order.tier='fill'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
-            {label:'Print & mail a document — from $6',go:function(){
-                order.service='Print & mail a finished document ($6)'; order.tier='print'; order.mode='mail'; FIELDS=MAIL_FIELDS; askWhat(); }},
             {label:'Send a one-off fax — $2',go:function(){
                 order.service='One-off fax ($2, no subscription)'; order.tier='fax'; order.mode='fax'; FIELDS=FAX_FIELDS; askWhat(); }},
             {label:'What does it cost?',go:function(){
-                bubble('Fill a form, print and mail it: $39 CAD.  Print-and-mail a finished document: $6 CAD.  One-off fax: $2 CAD, no subscription. You can pay right here by card (test mode) after attaching your PDF.');
-                setTimeout(askService,1100);
+                bubble('A form filled, printed and mailed: $39 CAD.  One-off fax: $2 CAD, no subscription. The price is for the document work — postage is a pass-through, not where the value is. You can pay right here by card (test mode) after attaching your PDF.');
+                setTimeout(askService,1300);
             }},
             {label:'How does it work?',go:function(){
                 bubble('You attach your PDF here and tell me where it goes. I check that it prints cleanly, prepare the print-ready file and mailing label, and email you to confirm before anything goes out. For a fax I send it straight to the number you give me and email you the confirmation.');
